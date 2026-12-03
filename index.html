@@ -133,7 +133,7 @@
                 <div class="w-8 h-8 rounded-lg bg-sky-100 text-mc-diamond flex items-center justify-center shrink-0">
                     <i class="fa-solid fa-eye text-sm"></i>
                 </div>
-                <span>現在は<strong class="text-slate-900">閲覧専用モード</strong>です。仕事や土地の変更・要望がある場合は「管理者へ要望」からDMを送ってください。</span>
+                <span>現在は<strong class="text-slate-900">閲覧専用モード</strong>です。仕事や土地・マンションの変更・要望がある場合は「管理者へ要望」からDMを送ってください。</span>
             </div>
             <button onclick="openModal('dmModal')" class="shrink-0 text-mc-emerald font-bold hover:underline whitespace-nowrap">
                 要望を送る →
@@ -147,8 +147,8 @@
                 <span>仕事・役割</span>
             </button>
             <button onclick="switchTab('properties')" id="tab-properties" class="tab-btn px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition text-slate-600 hover:text-slate-900">
-                <i class="fa-solid fa-building text-mc-emerald"></i>
-                <span>土地</span>
+                <i class="fa-solid fa-map-location-dot text-mc-emerald"></i>
+                <span>土地・費用</span>
             </button>
             <button onclick="switchTab('members')" id="tab-members" class="tab-btn px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition text-slate-600 hover:text-slate-900">
                 <i class="fa-solid fa-users text-mc-diamond"></i>
@@ -179,17 +179,17 @@
             <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
         </section>
 
-        <!-- ==================== 2. 土地費用管理セクション ==================== -->
+        <!-- ==================== 2. 土地・マンション費用管理セクション ==================== -->
         <section id="section-properties" class="hidden space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-mc-card">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <button onclick="filterProperties('all')" data-prop-filter="all" class="prop-filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition shadow-sm">すべて</button>
-                    <button onclick="filterProperties('land')" data-prop-filter="land" class="prop-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">土地・区画</button>
-                    <button onclick="filterProperties('available')" data-prop-filter="available" class="prop-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">空き物件</button>
+                    <button onclick="filterProperties('available')" data-prop-filter="available" class="prop-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">空き土地</button>
+                    <button onclick="filterProperties('owned')" data-prop-filter="owned" class="prop-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">契約済</button>
                 </div>
                 <button onclick="openPropertyModal()" class="admin-only hidden w-full sm:w-auto px-4 py-2.5 bg-mc-emerald hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-mc-btn">
                     <i class="fa-solid fa-plus"></i>
-                    <span>土地・部屋を追加</span>
+                    <span>土地を追加</span>
                 </button>
             </div>
 
@@ -201,7 +201,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-mc-card">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-slate-900">ワールド参加メンバー（統合版ゲーマータグ）</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">各メンバーの現在の担当仕事や、所有中の土地を確認できます。</p>
+                    <p class="text-xs sm:text-sm text-slate-500">各メンバーの現在の担当仕事や、所有している土地を確認できます。</p>
                 </div>
                 <button onclick="openMemberModal()" class="admin-only hidden w-full sm:w-auto px-4 py-2.5 bg-mc-diamond hover:bg-sky-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-mc-btn">
                     <i class="fa-solid fa-user-plus"></i>
@@ -216,7 +216,7 @@
                             <th class="py-3.5 px-5 font-bold">ゲーマータグ</th>
                             <th class="py-3.5 px-5 font-bold">役職・ロール</th>
                             <th class="py-3.5 px-5 font-bold">担当中の仕事</th>
-                            <th class="py-3.5 px-5 font-bold">土地</th>
+                            <th class="py-3.5 px-5 font-bold">所有している土地</th>
                             <th class="py-3.5 px-5 font-bold text-right">操作</th>
                         </tr>
                     </thead>
@@ -312,13 +312,13 @@
                     <select id="dmCategory" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-mc-emerald focus:bg-white transition">
                         <option value="仕事の変更・追加希望">仕事の変更・追加希望</option>
                         <option value="仕事への立候補">仕事への立候補</option>
-                        <option value="土地の購入/相談">土地の購入/相談</option>
+                        <option value="土地の購入・利用相談">土地の購入・利用相談</option>
                         <option value="その他の要望・連絡">その他の要望・連絡</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">メッセージ内容 *</label>
-                    <textarea id="dmMessage" rows="4" required placeholder="例: 整地班の担当にしてほしいです！ / 土地の費用を教えてください。"
+                    <textarea id="dmMessage" rows="4" required placeholder="例: 整地班の担当にしてほしいです！ / 駅前区画B-3の費用や空き状況を教えてください。"
                         class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-mc-emerald focus:bg-white transition"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
@@ -391,6 +391,15 @@
         </div>
     </div>
 
+    <!-- ==================== モーダル 4: 土地・マンション追加・編集 (管理者用) ==================== -->
+    <div id="propertyModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="propertyModalTitle" class="text-lg font-bold text-slate-900">土地・マンションを追加</h3>
+                <button onclick="closeModal('propertyModal')" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
     <!-- ==================== モーダル 4: 土地追加・編集 (管理者用) ==================== -->
     <div id="propertyModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
         <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -403,25 +412,17 @@
             <form id="propertyForm" onsubmit="saveProperty(event)" class="space-y-4">
                 <input type="hidden" id="propertyId">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">区画名 *</label>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">土地・区画名 *</label>
                     <input type="text" id="propertyName" required placeholder="例: 駅前商業区画 A-1"
                         class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-mc-emerald focus:bg-white transition">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">種別</label>
-                        <select id="propertyType" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-mc-emerald focus:bg-white transition">
-                            <option value="land">土地・区画</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">費用タイプ</label>
-                        <select id="propertyBillingType" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-mc-emerald focus:bg-white transition">
-                            <option value="購入（買い切り）">購入（買い切り）</option>
-                            <option value="賃貸（定期/家賃）">賃貸（定期/家賃）</option>
-                            <option value="無料・支給">無料・支給</option>
-                        </select>
-                    </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">費用タイプ</label>
+                    <select id="propertyBillingType" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-mc-emerald focus:bg-white transition">
+                        <option value="購入（買い切り）">購入（買い切り）</option>
+                        <option value="賃貸（定期利用料）">賃貸（定期利用料）</option>
+                        <option value="無料・支給">無料・支給</option>
+                    </select>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -430,7 +431,7 @@
                             class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-mc-emerald focus:bg-white transition">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">所有者・入居者</label>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">所有者</label>
                         <input type="text" id="propertyOwner" placeholder="空きなら空欄（例: Steve_BE123）"
                             class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-mc-emerald focus:bg-white transition">
                     </div>
@@ -524,6 +525,113 @@
     <script>
         const ADMIN_PIN = 'OO84oo84';
         const STORAGE_KEY = 'mc_work_land_manager_v1';
+
+        const initialData = {
+            worldName: 'みんなのサバイバルワールド',
+            jobs: [
+                {
+                    id: 'j1',
+                    title: '初期スポーン周辺の整地＆街灯整備',
+                    category: 'building',
+                    status: 'active',
+                    assignee: 'Steve_BE123',
+                    reward: 'ダイヤ 10個 + ランタン 1スタック',
+                    desc: '新規参加者が迷わないように道と街灯を整備する仕事です。'
+                },
+                {
+                    id: 'j2',
+                    title: 'ブランチマイニング（ダイヤ・鉄確保）',
+                    category: 'mining',
+                    status: 'open',
+                    assignee: '',
+                    reward: '掘ったダイヤの30% + 鉄インゴット 32個',
+                    desc: 'Y=-59付近での採掘作業。ツルハシの修繕サポートあり。'
+                },
+                {
+                    id: 'j3',
+                    title: '自動仕分け倉庫の回路制作',
+                    category: 'redstone',
+                    status: 'active',
+                    assignee: 'RedstoneMaster',
+                    reward: 'ダイヤ 24個 + ホッパー用鉄資材',
+                    desc: '拠点のチェスト整理を自動化する回路の構築。'
+                },
+                {
+                    id: 'j4',
+                    title: '小麦・ニンジン自動農場＆羊牧場管理',
+                    category: 'farming',
+                    status: 'open',
+                    assignee: '',
+                    reward: 'エメラルド 24個 + 食料自由',
+                    desc: '食料と羊毛の安定供給を担当する役割です。'
+                },
+                {
+                    id: 'j5',
+                    title: 'ネザー交通路（黒曜石・安全柵）の敷設',
+                    category: 'building',
+                    status: 'done',
+                    assignee: 'AlexCraft99',
+                    reward: 'ダイヤ 15個',
+                    desc: 'ガスト対策済みのネザー通路が完成しました！'
+                }
+            ],
+            properties: [
+                {
+                    id: 'p3',
+                    name: '緑ヶ丘 分譲土地 A-1',
+                    type: 'land',
+                    billingType: '購入（買い切り）',
+                    cost: 'ダイヤ 18個',
+                    owner: 'AlexCraft99',
+                    location: 'X: 120, Z: -80（約32×32）',
+                    notes: 'マイハウス建築済み。地下拡張はY=0までOK。'
+                },
+                {
+                    id: 'p4',
+                    name: '商店街 出店区画 B-3',
+                    type: 'land',
+                    billingType: '購入（買い切り）',
+                    cost: 'ダイヤ 12個',
+                    owner: '',
+                    location: 'X: 45, Z: 110（約16×16）',
+                    notes: 'ショップ・自販機設置向けの人気区画。'
+                },
+                {
+                    id: 'p5',
+                    name: '開拓エリア 区画 C-1',
+                    type: 'land',
+                    billingType: '無料・支給',
+                    cost: '無料',
+                    owner: '',
+                    location: 'X: -90, Z: 60（約24×24）',
+                    notes: '新規拠点や農場向けのフリー区画。'
+                }
+            ],
+            members: [
+                { name: 'Steve_BE123', role: 'ワールド管理人' },
+                { name: 'AlexCraft99', role: '建築マスター' },
+                { name: 'RedstoneMaster', role: 'レッドストーン技師' },
+                { name: 'CreeperHunter', role: '開拓・採掘班' }
+            ],
+            dms: [
+                {
+                    id: 'dm1',
+                    sender: 'CreeperHunter',
+                    category: '仕事への立候補',
+                    message: '「ブランチマイニング（ダイヤ・鉄確保）」を担当したいです！夜の時間帯によくインしています。',
+                    createdAt: '2026/12/03 16:20',
+                    resolved: false
+                },
+                {
+                    id: 'dm2',
+                    sender: 'NewPlayer_BE',
+                    category: '土地の購入・利用相談',
+                    message: '商店街 出店区画 B-3の費用や空き状況について相談したいです。',
+                    createdAt: '2026/12/03 17:05',
+                    resolved: false
+                }
+            ]
+        };
 
         function normalizeState(parsed) {
             return {
@@ -876,31 +984,28 @@
             const grid = document.getElementById('propertiesGrid');
             const filtered = state.properties.filter(p => {
                 if (currentPropFilter === 'all') return true;
-                if (currentPropFilter === 'land') return p.type === 'land';
-                if (currentPropFilter === 'apartment') return p.type === 'apartment';
                 if (currentPropFilter === 'available') return !p.owner;
+                if (currentPropFilter === 'owned') return Boolean(p.owner);
                 return true;
             });
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-400 shadow-mc-card">
-                        <i class="fa-solid fa-building text-3xl mb-2 text-slate-300"></i>
+                        <i class="fa-solid fa-map-location-dot text-3xl mb-2 text-slate-300"></i>
                         <p class="font-medium">該当する土地はありません。</p>
                     </div>`;
                 return;
             }
 
             grid.innerHTML = filtered.map(prop => {
-                const isApartment = prop.type === 'apartment';
-                const typeBadge = isApartment
-                    : '<span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-700"><i class="fa-solid fa-map-location-dot"></i><span>土地・区画</span></span>';
+                const typeBadge = '<span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-700"><i class="fa-solid fa-map-location-dot"></i><span>土地・区画</span></span>';
 
                 const statusBadge = prop.owner
-                    ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full border bg-slate-100 text-slate-700 border-slate-200">契約・入居済</span>'
+                    ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full border bg-slate-100 text-slate-700 border-slate-200">契約済</span>'
                     : '<span class="text-xs font-bold px-2.5 py-1 rounded-full border bg-amber-100 text-amber-800 border-amber-200">空きあり</span>';
 
-                const topBar = prop.owner ? 'bg-slate-400' : (isApartment ? 'bg-indigo-500' : 'bg-mc-emerald');
+                const topBar = prop.owner ? 'bg-slate-400' : 'bg-mc-emerald';
 
                 const adminActionButtons = isAdmin ? `
                     <div class="flex items-center gap-1">
@@ -912,7 +1017,7 @@
                         </button>
                     </div>
                 ` : `
-                    <button onclick="openDmWithPreset('土地の購入/相談', '「${escapeJs(prop.name)}」の費用・空き状況について相談したいです。')" class="text-xs font-bold text-mc-emerald hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
+                    <button onclick="openDmWithPreset('土地の購入・利用相談', '「${escapeJs(prop.name)}」の費用・空き状況について相談したいです。')" class="text-xs font-bold text-mc-emerald hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>相談DM</span>
                     </button>
@@ -940,7 +1045,7 @@
                         </div>
                         <div class="px-4 sm:px-5 py-3 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between text-xs">
                             <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="text-slate-400 shrink-0">${isApartment ? '入居者:' : '所有者:'}</span>
+                                <span class="text-slate-400 shrink-0">所有者:</span>
                                 <span class="${prop.owner ? 'text-slate-800 font-bold' : 'text-mc-emerald font-bold'} truncate">${prop.owner ? escapeHtml(prop.owner) : '募集中（空き）'}</span>
                             </div>
                             ${adminActionButtons}
@@ -962,7 +1067,6 @@
                 document.getElementById('propertyModalTitle').textContent = '土地を編集';
                 document.getElementById('propertyId').value = prop.id;
                 document.getElementById('propertyName').value = prop.name;
-                document.getElementById('propertyType').value = prop.type;
                 document.getElementById('propertyBillingType').value = prop.billingType || '購入（買い切り）';
                 document.getElementById('propertyCost').value = prop.cost || '';
                 document.getElementById('propertyOwner').value = prop.owner || '';
@@ -984,7 +1088,7 @@
             const propData = {
                 id: id || 'p_' + Date.now(),
                 name: document.getElementById('propertyName').value.trim(),
-                type: document.getElementById('propertyType').value,
+                type: 'land',
                 billingType: document.getElementById('propertyBillingType').value,
                 cost: document.getElementById('propertyCost').value.trim(),
                 owner: owner,
@@ -1104,7 +1208,7 @@
                                 <div>${jobBadges}</div>
                             </div>
                             <div>
-                                <div class="text-[11px] font-bold text-slate-400 mb-1">土地</div>
+                                <div class="text-[11px] font-bold text-slate-400 mb-1">所有している土地</div>
                                 <div>${propBadges}</div>
                             </div>
                         </div>
