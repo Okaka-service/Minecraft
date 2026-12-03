@@ -83,7 +83,7 @@
                     </h1>
                     <div class="flex items-center gap-1 text-xs text-slate-500">
                         <span class="shrink-0">ワールド:</span>
-                        <button id="editWorldNameBtn" onclick="editWorldName()" class="text-slate-700 font-bold transition flex items-center gap-1 group truncate cursor-default" title="ワールド名">
+                        <button type="button" id="editWorldNameBtn" onclick="editWorldName()" class="text-slate-700 font-bold transition flex items-center gap-1 group truncate cursor-default" title="ワールド名">
                             <span id="worldNameDisplay" class="truncate">みんなのサバイバルワールド</span>
                             <i id="editWorldNameIcon" class="fa-solid fa-pen text-[10px] text-slate-400 group-hover:text-mc-emerald shrink-0 hidden"></i>
                         </button>
@@ -93,12 +93,12 @@
 
             <!-- アクションボタン -->
             <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-                <button id="sendDmBtn" onclick="openModal('dmModal')" class="px-3 py-2 bg-mc-emerald hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm flex items-center gap-1.5">
+                <button type="button" id="sendDmBtn" onclick="openModal('dmModal')" class="px-3 py-2 bg-mc-emerald hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm flex items-center gap-1.5">
                     <i class="fa-solid fa-paper-plane"></i>
                     <span>管理者へ要望</span>
                 </button>
 
-                <button id="adminLoginBtn" onclick="openModal('adminLoginModal')" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="管理者ログイン">
+                <button type="button" id="adminLoginBtn" onclick="openModal('adminLoginModal')" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="管理者ログイン">
                     <i class="fa-solid fa-lock text-mc-gold"></i>
                     <span class="hidden sm:inline">管理者ログイン</span>
                 </button>
@@ -107,15 +107,15 @@
                     <span class="hidden lg:inline-flex items-center gap-1 text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full">
                         <i class="fa-solid fa-crown text-mc-gold"></i> 管理者モード
                     </span>
-                    <button onclick="openModal('importModal')" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="JSONデータを読み込み">
+                    <button type="button" onclick="openModal('importModal')" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="JSONデータを読み込み">
                         <i class="fa-solid fa-file-import text-mc-emerald"></i>
                         <span class="hidden md:inline">読込</span>
                     </button>
-                    <button onclick="exportData()" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="JSONデータをコピー">
+                    <button type="button" onclick="exportData()" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="JSONデータをコピー">
                         <i class="fa-solid fa-file-export text-mc-diamond"></i>
                         <span class="hidden md:inline">出力</span>
                     </button>
-                    <button onclick="logoutAdmin()" class="p-2.5 sm:px-3 sm:py-2 bg-red-50 hover:bg-red-100 text-mc-redstone border border-red-200 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="ログアウト">
+                    <button type="button" onclick="logoutAdmin()" class="p-2.5 sm:px-3 sm:py-2 bg-red-50 hover:bg-red-100 text-mc-redstone border border-red-200 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="ログアウト">
                         <i class="fa-solid fa-right-from-bracket"></i>
                         <span class="hidden sm:inline">ログアウト</span>
                     </button>
@@ -133,28 +133,28 @@
                 <div class="w-8 h-8 rounded-lg bg-sky-100 text-mc-diamond flex items-center justify-center shrink-0">
                     <i class="fa-solid fa-eye text-sm"></i>
                 </div>
-                <span>現在は<strong class="text-slate-900">閲覧専用モード</strong>です。仕事や土地・マンションの変更・要望がある場合は「管理者へ要望」からDMを送ってください。</span>
+                <span>現在は<strong class="text-slate-900">閲覧専用モード</strong>です。仕事や土地の変更・要望がある場合は「管理者へ要望」からDMを送ってください。</span>
             </div>
-            <button onclick="openModal('dmModal')" class="shrink-0 text-mc-emerald font-bold hover:underline whitespace-nowrap">
+            <button type="button" onclick="openModal('dmModal')" class="shrink-0 text-mc-emerald font-bold hover:underline whitespace-nowrap">
                 要望を送る →
             </button>
         </div>
 
         <!-- ナビゲーションタブ -->
         <div id="navTabsContainer" class="grid grid-cols-3 sm:inline-flex bg-slate-200/80 p-1.5 rounded-2xl mb-6 gap-1">
-            <button onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition bg-white text-slate-900 shadow-sm">
+            <button type="button" onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition bg-white text-slate-900 shadow-sm">
                 <i class="fa-solid fa-briefcase text-mc-gold"></i>
                 <span>仕事・役割</span>
             </button>
-            <button onclick="switchTab('properties')" id="tab-properties" class="tab-btn px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition text-slate-600 hover:text-slate-900">
+            <button type="button" onclick="switchTab('properties')" id="tab-properties" class="tab-btn px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition text-slate-600 hover:text-slate-900">
                 <i class="fa-solid fa-map-location-dot text-mc-emerald"></i>
                 <span>土地・費用</span>
             </button>
-            <button onclick="switchTab('members')" id="tab-members" class="tab-btn px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition text-slate-600 hover:text-slate-900">
+            <button type="button" onclick="switchTab('members')" id="tab-members" class="tab-btn px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition text-slate-600 hover:text-slate-900">
                 <i class="fa-solid fa-users text-mc-diamond"></i>
                 <span>メンバー</span>
             </button>
-            <button onclick="switchTab('dms')" id="tab-dms" class="tab-btn hidden px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition text-slate-600 hover:text-slate-900 relative">
+            <button type="button" onclick="switchTab('dms')" id="tab-dms" class="tab-btn hidden px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition text-slate-600 hover:text-slate-900 relative">
                 <i class="fa-solid fa-inbox text-mc-redstone"></i>
                 <span>要望DM</span>
                 <span id="unreadDmBadge" class="hidden bg-mc-redstone text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
@@ -165,12 +165,12 @@
         <section id="section-jobs" class="space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-mc-card">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <button onclick="filterJobs('all')" data-filter="all" class="job-filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition shadow-sm">すべて</button>
-                    <button onclick="filterJobs('open')" data-filter="open" class="job-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">募集中</button>
-                    <button onclick="filterJobs('active')" data-filter="active" class="job-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">稼働中</button>
-                    <button onclick="filterJobs('done')" data-filter="done" class="job-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">完了</button>
+                    <button type="button" onclick="filterJobs('all')" data-filter="all" class="job-filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition shadow-sm">すべて</button>
+                    <button type="button" onclick="filterJobs('open')" data-filter="open" class="job-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">募集中</button>
+                    <button type="button" onclick="filterJobs('active')" data-filter="active" class="job-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">稼働中</button>
+                    <button type="button" onclick="filterJobs('done')" data-filter="done" class="job-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">完了</button>
                 </div>
-                <button onclick="openJobModal()" class="admin-only hidden w-full sm:w-auto px-4 py-2.5 bg-mc-emerald hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-mc-btn">
+                <button type="button" onclick="openJobModal()" class="admin-only hidden w-full sm:w-auto px-4 py-2.5 bg-mc-emerald hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-mc-btn">
                     <i class="fa-solid fa-plus"></i>
                     <span>新しい仕事を追加</span>
                 </button>
@@ -179,15 +179,15 @@
             <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
         </section>
 
-        <!-- ==================== 2. 土地・マンション費用管理セクション ==================== -->
+        <!-- ==================== 2. 土地費用管理セクション ==================== -->
         <section id="section-properties" class="hidden space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-mc-card">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <button onclick="filterProperties('all')" data-prop-filter="all" class="prop-filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition shadow-sm">すべて</button>
-                    <button onclick="filterProperties('available')" data-prop-filter="available" class="prop-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">空き土地</button>
-                    <button onclick="filterProperties('owned')" data-prop-filter="owned" class="prop-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">契約済</button>
+                    <button type="button" onclick="filterProperties('all')" data-prop-filter="all" class="prop-filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition shadow-sm">すべて</button>
+                    <button type="button" onclick="filterProperties('available')" data-prop-filter="available" class="prop-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">空き土地</button>
+                    <button type="button" onclick="filterProperties('owned')" data-prop-filter="owned" class="prop-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">契約済</button>
                 </div>
-                <button onclick="openPropertyModal()" class="admin-only hidden w-full sm:w-auto px-4 py-2.5 bg-mc-emerald hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-mc-btn">
+                <button type="button" onclick="openPropertyModal()" class="admin-only hidden w-full sm:w-auto px-4 py-2.5 bg-mc-emerald hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-mc-btn">
                     <i class="fa-solid fa-plus"></i>
                     <span>土地を追加</span>
                 </button>
@@ -203,7 +203,7 @@
                     <h2 class="text-base sm:text-lg font-bold text-slate-900">ワールド参加メンバー（統合版ゲーマータグ）</h2>
                     <p class="text-xs sm:text-sm text-slate-500">各メンバーの現在の担当仕事や、所有している土地を確認できます。</p>
                 </div>
-                <button onclick="openMemberModal()" class="admin-only hidden w-full sm:w-auto px-4 py-2.5 bg-mc-diamond hover:bg-sky-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-mc-btn">
+                <button type="button" onclick="openMemberModal()" class="admin-only hidden w-full sm:w-auto px-4 py-2.5 bg-mc-diamond hover:bg-sky-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-mc-btn">
                     <i class="fa-solid fa-user-plus"></i>
                     <span>メンバーを追加</span>
                 </button>
@@ -236,7 +236,7 @@
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-500">一般メンバーから届いた「仕事の変更・追加」「土地の相談」を確認・管理できます。</p>
                 </div>
-                <button onclick="clearResolvedDms()" class="w-full sm:w-auto px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                <button type="button" onclick="clearResolvedDms()" class="w-full sm:w-auto px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-broom"></i>
                     <span>対応済みを一括削除</span>
                 </button>
@@ -266,7 +266,7 @@
                     </span>
                     <span>管理者ログイン</span>
                 </h3>
-                <button onclick="closeModal('adminLoginModal')" class="text-slate-400 hover:text-slate-700 p-1">
+                <button type="button" onclick="closeModal('adminLoginModal')" class="text-slate-400 hover:text-slate-700 p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
@@ -297,7 +297,7 @@
                     </span>
                     <span>管理者へ要望・DMを送る</span>
                 </h3>
-                <button onclick="closeModal('dmModal')" class="text-slate-400 hover:text-slate-700 p-1">
+                <button type="button" onclick="closeModal('dmModal')" class="text-slate-400 hover:text-slate-700 p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
@@ -337,7 +337,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <h3 id="jobModalTitle" class="text-lg font-bold text-slate-900">新しい仕事を追加</h3>
-                <button onclick="closeModal('jobModal')" class="text-slate-400 hover:text-slate-700 p-1">
+                <button type="button" onclick="closeModal('jobModal')" class="text-slate-400 hover:text-slate-700 p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
@@ -391,21 +391,12 @@
         </div>
     </div>
 
-    <!-- ==================== モーダル 4: 土地・マンション追加・編集 (管理者用) ==================== -->
-    <div id="propertyModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-                <h3 id="propertyModalTitle" class="text-lg font-bold text-slate-900">土地・マンションを追加</h3>
-                <button onclick="closeModal('propertyModal')" class="text-slate-400 hover:text-slate-700 p-1">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
-            </div>
     <!-- ==================== モーダル 4: 土地追加・編集 (管理者用) ==================== -->
     <div id="propertyModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
         <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <h3 id="propertyModalTitle" class="text-lg font-bold text-slate-900">土地を追加</h3>
-                <button onclick="closeModal('propertyModal')" class="text-slate-400 hover:text-slate-700 p-1">
+                <button type="button" onclick="closeModal('propertyModal')" class="text-slate-400 hover:text-slate-700 p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
@@ -459,7 +450,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
                 <h3 id="memberModalTitle" class="text-lg font-bold text-slate-900">メンバーを追加</h3>
-                <button onclick="closeModal('memberModal')" class="text-slate-400 hover:text-slate-700 p-1">
+                <button type="button" onclick="closeModal('memberModal')" class="text-slate-400 hover:text-slate-700 p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
@@ -498,7 +489,7 @@
                     </span>
                     <span>JSONデータを読み込み</span>
                 </h3>
-                <button onclick="closeModal('importModal')" class="text-slate-400 hover:text-slate-700 p-1">
+                <button type="button" onclick="closeModal('importModal')" class="text-slate-400 hover:text-slate-700 p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
@@ -846,15 +837,15 @@
 
                 const adminActionButtons = isAdmin ? `
                     <div class="flex items-center gap-1">
-                        <button onclick="openJobModal('${job.id}')" class="p-2 text-slate-400 hover:text-mc-diamond hover:bg-sky-50 rounded-lg transition" title="編集">
+                        <button type="button" onclick="openJobModal('${job.id}')" class="p-2 text-slate-400 hover:text-mc-diamond hover:bg-sky-50 rounded-lg transition" title="編集">
                             <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button onclick="deleteJob('${job.id}')" class="p-2 text-slate-400 hover:text-mc-redstone hover:bg-red-50 rounded-lg transition" title="削除">
+                        <button type="button" onclick="deleteJob('${job.id}')" class="p-2 text-slate-400 hover:text-mc-redstone hover:bg-red-50 rounded-lg transition" title="削除">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
                 ` : `
-                    <button onclick="openDmWithPreset('仕事への立候補', '「${escapeJs(job.title)}」の仕事に興味があります！')" class="text-xs font-bold text-mc-emerald hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
+                    <button type="button" onclick="openDmWithPreset('仕事への立候補', '「${escapeJs(job.title)}」の仕事に興味があります！')" class="text-xs font-bold text-mc-emerald hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>立候補DM</span>
                     </button>
@@ -1009,15 +1000,15 @@
 
                 const adminActionButtons = isAdmin ? `
                     <div class="flex items-center gap-1">
-                        <button onclick="openPropertyModal('${prop.id}')" class="p-2 text-slate-400 hover:text-mc-diamond hover:bg-sky-50 rounded-lg transition" title="編集">
+                        <button type="button" onclick="openPropertyModal('${prop.id}')" class="p-2 text-slate-400 hover:text-mc-diamond hover:bg-sky-50 rounded-lg transition" title="編集">
                             <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button onclick="deleteProperty('${prop.id}')" class="p-2 text-slate-400 hover:text-mc-redstone hover:bg-red-50 rounded-lg transition" title="削除">
+                        <button type="button" onclick="deleteProperty('${prop.id}')" class="p-2 text-slate-400 hover:text-mc-redstone hover:bg-red-50 rounded-lg transition" title="削除">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
                 ` : `
-                    <button onclick="openDmWithPreset('土地の購入・利用相談', '「${escapeJs(prop.name)}」の費用・空き状況について相談したいです。')" class="text-xs font-bold text-mc-emerald hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
+                    <button type="button" onclick="openDmWithPreset('土地の購入・利用相談', '「${escapeJs(prop.name)}」の費用・空き状況について相談したいです。')" class="text-xs font-bold text-mc-emerald hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>相談DM</span>
                     </button>
@@ -1130,7 +1121,7 @@
                 return;
             }
 
-            tbody.innerHTML = state.members.map(m => {
+            tbody.innerHTML = state.members.map((m, idx) => {
                 const assignedJobs = state.jobs.filter(j => j.assignee === m.name);
                 const ownedProps = state.properties.filter(p => p.owner === m.name);
 
@@ -1143,8 +1134,8 @@
                     : `<span class="text-slate-400 text-xs">なし</span>`;
 
                 const actionCell = isAdmin
-                    ? `<button onclick="openMemberModal('${escapeJs(m.name)}')" class="p-2 text-slate-400 hover:text-mc-diamond hover:bg-sky-50 rounded-lg transition mr-1" title="編集"><i class="fa-solid fa-pen"></i></button>
-                       <button onclick="deleteMember('${escapeJs(m.name)}')" class="p-2 text-slate-400 hover:text-mc-redstone hover:bg-red-50 rounded-lg transition" title="削除"><i class="fa-solid fa-trash"></i></button>`
+                    ? `<button type="button" onclick="openMemberModalByIndex(${idx})" class="p-2 text-slate-400 hover:text-mc-diamond hover:bg-sky-50 rounded-lg transition mr-1" title="編集"><i class="fa-solid fa-pen"></i></button>
+                       <button type="button" onclick="deleteMemberByIndex(${idx})" class="p-2 text-slate-400 hover:text-mc-redstone hover:bg-red-50 rounded-lg transition" title="削除"><i class="fa-solid fa-trash"></i></button>`
                     : `<span class="text-xs text-slate-400">-</span>`;
 
                 return `
@@ -1165,7 +1156,7 @@
                 `;
             }).join('');
 
-            mobileList.innerHTML = state.members.map(m => {
+            mobileList.innerHTML = state.members.map((m, idx) => {
                 const assignedJobs = state.jobs.filter(j => j.assignee === m.name);
                 const ownedProps = state.properties.filter(p => p.owner === m.name);
 
@@ -1179,10 +1170,10 @@
 
                 const adminActions = isAdmin ? `
                     <div class="flex items-center gap-1">
-                        <button onclick="openMemberModal('${escapeJs(m.name)}')" class="p-2 text-slate-500 hover:text-mc-diamond bg-slate-100 rounded-lg transition" title="編集">
+                        <button type="button" onclick="openMemberModalByIndex(${idx})" class="p-2 text-slate-500 hover:text-mc-diamond bg-slate-100 rounded-lg transition" title="編集">
                             <i class="fa-solid fa-pen text-xs"></i>
                         </button>
-                        <button onclick="deleteMember('${escapeJs(m.name)}')" class="p-2 text-slate-500 hover:text-mc-redstone bg-slate-100 rounded-lg transition" title="削除">
+                        <button type="button" onclick="deleteMemberByIndex(${idx})" class="p-2 text-slate-500 hover:text-mc-redstone bg-slate-100 rounded-lg transition" title="削除">
                             <i class="fa-solid fa-trash text-xs"></i>
                         </button>
                     </div>
@@ -1217,10 +1208,24 @@
             }).join('');
         }
 
+        function openMemberModalByIndex(index) {
+            const target = state.members[index];
+            openMemberModal(target ? target.name : null);
+        }
+
+        function deleteMemberByIndex(index) {
+            const target = state.members[index];
+            if (!target) return;
+            deleteMember(target.name);
+        }
+
         function openMemberModal(memberName = null) {
-            if (!isAdmin) return;
+            if (!isAdmin) {
+                showToast('管理者ログインが必要です', true);
+                return;
+            }
             const form = document.getElementById('memberForm');
-            form.reset();
+            if (form) form.reset();
             document.getElementById('memberOriginalName').value = '';
 
             if (memberName) {
@@ -1229,24 +1234,46 @@
                 document.getElementById('memberModalTitle').textContent = 'メンバーを編集';
                 document.getElementById('memberOriginalName').value = m.name;
                 document.getElementById('memberName').value = m.name;
-                document.getElementById('memberRole').value = m.role;
+                const roleSelect = document.getElementById('memberRole');
+                const hasOption = Array.from(roleSelect.options).some(opt => opt.value === m.role);
+                if (!hasOption && m.role) {
+                    const customOpt = document.createElement('option');
+                    customOpt.value = m.role;
+                    customOpt.textContent = m.role;
+                    roleSelect.appendChild(customOpt);
+                }
+                roleSelect.value = m.role || '住民';
             } else {
                 document.getElementById('memberModalTitle').textContent = 'メンバーを追加';
+                document.getElementById('memberRole').value = '住民';
             }
             openModal('memberModal');
         }
 
         function saveMember(e) {
-            e.preventDefault();
-            if (!isAdmin) return;
+            if (e && e.preventDefault) e.preventDefault();
+            if (!isAdmin) {
+                showToast('管理者ログインが必要です', true);
+                return;
+            }
 
             const originalName = document.getElementById('memberOriginalName').value;
-            const newName = document.getElementById('memberName').value.trim();
-            const role = document.getElementById('memberRole').value;
+            const nameInput = document.getElementById('memberName');
+            const roleSelect = document.getElementById('memberRole');
+            const newName = (nameInput ? nameInput.value : '').trim();
+            const role = roleSelect ? roleSelect.value : '住民';
 
-            if (!newName) return;
+            if (!newName) {
+                showToast('ゲーマータグを入力してください', true);
+                return;
+            }
 
             if (originalName) {
+                const isDuplicate = state.members.some(m => m.name === newName && m.name !== originalName);
+                if (isDuplicate) {
+                    showToast('すでに登録されているゲーマータグです', true);
+                    return;
+                }
                 const idx = state.members.findIndex(m => m.name === originalName);
                 if (idx !== -1) {
                     state.members[idx] = { name: newName, role };
@@ -1259,6 +1286,8 @@
                         if (p.owner === originalName) p.owner = newName;
                     });
                 }
+                closeModal('memberModal');
+                saveState();
                 showToast('メンバー情報を更新しました');
             } else {
                 if (state.members.some(m => m.name === newName)) {
@@ -1266,11 +1295,10 @@
                     return;
                 }
                 state.members.push({ name: newName, role });
+                closeModal('memberModal');
+                saveState();
                 showToast('メンバーを追加しました');
             }
-
-            closeModal('memberModal');
-            saveState();
         }
 
         function deleteMember(memberName) {
@@ -1358,11 +1386,11 @@
                             <p class="text-sm text-slate-700 whitespace-pre-wrap bg-slate-50 border border-slate-100 rounded-xl p-3">${escapeHtml(dm.message)}</p>
                         </div>
                         <div class="flex sm:flex-col items-center sm:items-end justify-end gap-2 shrink-0">
-                            <button onclick="toggleDmResolved('${dm.id}')" class="px-3 py-2 ${dm.resolved ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-mc-emerald hover:bg-emerald-700 text-white'} rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                            <button type="button" onclick="toggleDmResolved('${dm.id}')" class="px-3 py-2 ${dm.resolved ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-mc-emerald hover:bg-emerald-700 text-white'} rounded-xl text-xs font-bold transition flex items-center gap-1.5">
                                 <i class="fa-solid ${dm.resolved ? 'fa-rotate-left' : 'fa-check'}"></i>
                                 <span>${dm.resolved ? '未対応に戻す' : '対応済みにする'}</span>
                             </button>
-                            <button onclick="deleteDm('${dm.id}')" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-mc-redstone border border-red-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                            <button type="button" onclick="deleteDm('${dm.id}')" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-mc-redstone border border-red-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-trash"></i>
                                 <span>削除</span>
                             </button>
