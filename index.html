@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MC Work Manager - ワールド仕事・役割管理</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome (アイコン用) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    },
+                    colors: {
+                        mc: {
+                            grass: '#48a832',
+                            grassDark: '#358223',
+                            dirt: '#866043',
+                            stone: '#64748b',
+                            dark: '#f1f5f9',      // ベース背景（爽やかなライトスレート）
+                            panel: '#ffffff',     // カード・パネル背景（クリーンな白）
+                            border: '#e2e8f0',    // 境界線（柔らかなライトグレー）
+                            diamond: '#0284c7',   // ダイヤブルー（視認性の高いスカイブルー）
+                            gold: '#d97706',      // ゴールドアンバー
+                            emerald: '#059669',   // エメラルドグリーン
+                            redstone: '#dc2626'   // レッドストーンレッド
+                        }
+                    },
+                    boxShadow: {
+                        'mc-card': '0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
+                        'mc-btn': '0 3px 0 rgba(0, 0, 0, 0.15)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 背景の微細なグリッド模様（マイクラのブロック感） */
+        body {
+            background-color: #f1f5f9;
+            background-image: 
+                linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- ヘッダー（グラスモーフィズム＋草ブロック風のトップアクセント） -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="h-1.5 w-full bg-gradient-to-r from-mc-grass via-mc-emerald to-mc-diamond"></div>
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-mc-grass to-mc-emerald flex items-center justify-center shadow-md border border-emerald-400/40">
+                    <i class="fa-solid fa-cubes text-white text-base sm:text-xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-1.5 sm:gap-2 truncate">
+                        <span class="truncate">MC Work Manager</span>
+                        <span class="shrink-0 text-[10px] sm:text-xs bg-emerald-100 text-mc-emerald border border-emerald-200 px-2 py-0.5 rounded-full font-bold">統合版</span>
+                    </h1>
+                    <div class="flex items-center gap-1 text-xs text-slate-500">
+                        <span class="shrink-0">ワールド:</span>
+                        <button id="editWorldNameBtn" onclick="editWorldName()" class="text-slate-700 font-bold transition flex items-center gap-1 group truncate cursor-default" title="ワールド名">
+                            <span id="worldNameDisplay" class="truncate">みんなのサバイバルワールド</span>
+                            <i id="editWorldNameIcon" class="fa-solid fa-pen text-[10px] text-slate-400 group-hover:text-mc-emerald shrink-0 hidden"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- アクションボタン (管理者状態によって表示を切り替え) -->
+            <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+                <!-- 一般ユーザー向け：管理者へ要望・DMを送るボタン -->
+                <button id="sendDmBtn" onclick="openModal('dmModal')" class="px-3 py-2 bg-mc-emerald hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>管理者へ要望</span>
+                </button>
+
+                <!-- 管理者ログインボタン（未ログイン時） -->
+                <button id="adminLoginBtn" onclick="openModal('adminLoginModal')" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="管理者ログイン">
+                    <i class="fa-solid fa-lock text-mc-gold"></i>
+                    <span class="hidden sm:inline">管理者ログイン</span>
+                </button>
+
+                <!-- 管理者専用メニュー（ログイン時のみ表示） -->
+                <div id="adminControls" class="hidden flex items-center space-x-1.5 sm:space-x-2">
+                    <span class="hidden lg:inline-flex items-center gap-1 text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-crown text-mc-gold"></i> 管理者モード
+                    </span>
+                    <button onclick="exportData()" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="JSONデータをコピー">
+                        <i class="fa-solid fa-file-export text-mc-diamond"></i>
+                        <span class="hidden md:inline">出力</span>
+                    </button>
+                    <button onclick="resetDemoData()" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="初期データに戻す">
+                        <i class="fa-solid fa-rotate-left text-slate-500"></i>
+                        <span class="hidden md:inline">リセット</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="p-2.5 sm:px-3 sm:py-2 bg-red-50 hover:bg-red-100 text-mc-redstone border border-red-200 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="ログアウト">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden sm:inline">ログアウト</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
+        
+        <!-- 閲覧専用モード案内バナー (未ログイン時のみ表示) -->
+        <div id="readOnlyBanner" class="bg-white border border-sky-200 rounded-2xl p-3.5 mb-5 flex items-center justify-between gap-3 text-xs sm:text-sm shadow-mc-card">
+            <div class="flex items-center gap-2.5 text-slate-600">
+                <div class="w-8 h-8 rounded-lg bg-sky-100 text-mc-diamond flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-eye text-sm"></i>
+                </div>
+                <span>現在は<strong class="text-slate-900">閲覧専用モード</strong>です。内容の変更や追加をお願いしたい場合は「管理者へ要望」からDMを送ってください。</span>
+            </div>
+            <button onclick="openModal('dmModal')" class="shrink-0 text-mc-emerald font-bold hover:underline whitespace-nowrap">
+                要望を送る →
+            </button>
+        </div>
+
+        <!-- ナビゲーションタブ (ピル型セグメントデザイン) -->
+        <div id="navTabsContainer" class="grid grid-cols-2 sm:inline-flex bg-slate-200/80 p-1.5 rounded-2xl mb-6 gap-1">
+            <button onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition bg-white text-slate-900 shadow-sm">
+                <i class="fa-solid fa-briefcase text-mc-diamond"></i> 仕事・職業管理
+            </button>
+            <button onclick="switchTab('players')" id="tab-players" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition text-slate-600 hover:text-slate-900">
+                <i class="fa-solid fa-user-tag text-mc-gold"></i> メンバー・担当状況
+            </button>
+            <!-- 管理者限定タブ：届いたDM・要望管理 -->
+            <button onclick="switchTab('messages')" id="tab-messages" class="hidden tab-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition text-slate-600 hover:text-slate-900 relative">
+                <i class="fa-solid fa-envelope text-mc-emerald"></i> 
+                <span>要望DM管理</span>
+                <span id="unreadDmBadge" class="hidden bg-mc-redstone text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+            </button>
+        </div>
+
+        <!-- ==================== 1. 仕事・職業管理セクション ==================== -->
+        <section id="section-jobs" class="space-y-4 sm:space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">ワールド内の仕事・役職ボード</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">資源調達、建築依頼、ショップ店員などの役割や報酬を確認できます。</p>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <select id="jobFilterStatus" onchange="renderJobs()" class="flex-1 sm:flex-none bg-white border border-slate-300 text-sm rounded-xl px-3.5 py-2.5 sm:py-2 text-slate-700 font-medium shadow-sm focus:outline-none focus:border-mc-diamond">
+                        <option value="all">すべて表示</option>
+                        <option value="recruiting">募集中</option>
+                        <option value="active">稼働中・担当あり</option>
+                        <option value="completed">完了</option>
+                    </select>
+                    <!-- 管理者のみ表示される「仕事を追加」ボタン -->
+                    <button id="addJobBtn" onclick="openJobModal()" class="hidden flex-1 sm:flex-none justify-center px-4 py-2.5 sm:py-2 bg-mc-diamond hover:bg-sky-700 text-white font-bold rounded-xl text-sm transition shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> 仕事を追加
+                    </button>
+                </div>
+            </div>
+
+            <!-- 仕事カードグリッド -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="jobListContainer">
+                <!-- JSで動的に生成 -->
+            </div>
+        </section>
+
+        <!-- ==================== 2. 住民名簿・権限セクション ==================== -->
+        <section id="section-players" class="hidden space-y-4 sm:space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">参加プレイヤー & 担当状況</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">各プレイヤーのロールや現在担当している仕事を確認できます。</p>
+                </div>
+                <!-- 管理者のみ表示される「プレイヤー追加」ボタン -->
+                <button id="addPlayerBtn" onclick="openPlayerModal()" class="hidden w-full sm:w-auto justify-center px-4 py-2.5 sm:py-2 bg-mc-gold hover:bg-amber-700 text-white font-bold rounded-xl text-sm transition shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> プレイヤー追加
+                </button>
+            </div>
+
+            <!-- スマホ用カードリスト表示 (md未満で表示し、横スクロールをなくす) -->
+            <div id="playerMobileList" class="grid grid-cols-1 gap-3 md:hidden">
+                <!-- JSで動的に生成 -->
+            </div>
+
+            <!-- PC・タブレット用テーブル表示 (md以上で表示) -->
+            <div class="hidden md:block bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-mc-card">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500 uppercase font-bold">
+                                <th class="py-3.5 px-5">ゲーマータグ</th>
+                                <th class="py-3.5 px-5">ロール / 権限</th>
+                                <th class="py-3.5 px-5">担当している仕事</th>
+                                <th id="playerTableActionHeader" class="hidden py-3.5 px-5 text-right">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="playerTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- JSで動的に生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. 管理者専用：要望・DM管理セクション ==================== -->
+        <section id="section-messages" class="hidden space-y-4 sm:space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-inbox text-mc-emerald"></i> メンバーから届いた要望・DM一覧
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500">編集権限のないメンバーからの変更依頼や立候補メッセージを確認・管理します。</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="dmFilterStatus" onchange="renderMessages()" class="bg-white border border-slate-300 text-sm rounded-xl px-3.5 py-2 text-slate-700 font-medium shadow-sm focus:outline-none focus:border-mc-emerald">
+                        <option value="all">すべて表示</option>
+                        <option value="unread">未対応のみ</option>
+                        <option value="done">対応済みのみ</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="messageListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- JSで動的に生成 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== モーダル: 管理者ログイン (PINのみ) ==================== -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-mc-gold"></i> 管理者ログイン
+                </h3>
+                <button onclick="closeModal('adminLoginModal')" class="text-slate-400 hover:text-slate-700 p-2">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">管理者PINコードを入力してください</label>
+                    <input type="password" id="adminPinInput" required placeholder="PINコード" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-base text-center tracking-widest font-mono text-slate-900 focus:border-mc-gold focus:bg-white focus:outline-none">
+                    <p id="pinErrorMsg" class="hidden text-xs text-mc-redstone mt-2 font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i>PINコードが正しくありません</p>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('adminLoginModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">キャンセル</button>
+                    <button type="submit" class="px-5 py-2.5 bg-mc-gold hover:bg-amber-700 text-white font-bold rounded-xl text-sm shadow">ログイン</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル: 管理者へのDM（要望・変更依頼送信） ==================== -->
+    <div id="dmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-mc-emerald"></i> 管理者へ要望・DMを送る
+                </h3>
+                <button onclick="closeModal('dmModal')" class="text-slate-400 hover:text-slate-700 p-2">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="dmForm" onsubmit="sendDm(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">あなたのゲーマータグ *</label>
+                    <input type="text" id="dmSender" required placeholder="例: SteveJP" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:border-mc-emerald focus:bg-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">用件の種類</label>
+                    <select id="dmCategory" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:border-mc-emerald focus:bg-white focus:outline-none">
+                        <option value="仕事への立候補">仕事への立候補・担当希望</option>
+                        <option value="内容の変更依頼">記載内容の変更・修正依頼</option>
+                        <option value="新しい仕事の提案">新しい仕事の追加提案</option>
+                        <option value="その他・質問">その他・管理者への連絡</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">メッセージ内容 *</label>
+                    <textarea id="dmContent" rows="4" required placeholder="例: 「ネザー氷塊ハイウェイの延伸」を担当したいです！または、〇〇の報酬を変更してほしいです。" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:border-mc-emerald focus:bg-white focus:outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('dmModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">キャンセル</button>
+                    <button type="submit" class="px-5 py-2.5 bg-mc-emerald hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-paper-plane"></i> 送信する
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル: 仕事の追加・編集 ==================== -->
+    <div id="jobModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl my-auto max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2" id="jobModalTitle">
+                    <i class="fa-solid fa-briefcase text-mc-diamond"></i> 仕事・役割の編集
+                </h3>
+                <button onclick="closeModal('jobModal')" class="text-slate-400 hover:text-slate-700 p-2">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="jobForm" onsubmit="saveJob(event)" class="space-y-4">
+                <input type="hidden" id="jobId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">仕事・役職名 *</label>
+                        <input type="text" id="jobTitle" required placeholder="例: ネザー鉄道の整備士" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:border-mc-diamond focus:bg-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">カテゴリー</label>
+                        <select id="jobCategory" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:border-mc-diamond focus:bg-white focus:outline-none">
+                            <option value="mining">採掘・資源集め</option>
+                            <option value="building">建築・インフラ整備</option>
+                            <option value="redstone">回路・トラップ制作</option>
+                            <option value="commerce">商業・アイテム販売</option>
+                            <option value="farming">農業・酪農</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">担当者 (未定の場合は空欄)</label>
+                        <input type="text" id="jobAssignee" placeholder="例: Alex_Builder" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:border-mc-diamond focus:bg-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ステータス</label>
+                        <select id="jobStatus" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:border-mc-diamond focus:bg-white focus:outline-none">
+                            <option value="recruiting">募集中</option>
+                            <option value="active">稼働中・担当あり</option>
+                            <option value="completed">完了</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">報酬 / 給与条件 *</label>
+                    <input type="text" id="jobReward" required placeholder="例: ダイヤモンド 10個 / 1区間あたり" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:border-mc-diamond focus:bg-white focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">業務内容の詳細</label>
+                    <textarea id="jobDesc" rows="3" placeholder="例: 氷塊ボート用の通路をY=115に開通させる作業です。ツルハシは支給します。" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:border-mc-diamond focus:bg-white focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('jobModal')" class="px-4 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">キャンセル</button>
+                    <button type="submit" class="px-5 py-2.5 sm:py-2 bg-mc-diamond hover:bg-sky-700 text-white font-bold rounded-xl text-sm shadow">保存する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル: プレイヤーの追加・編集 ==================== -->
+    <div id="playerModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-mc-gold"></i> プレイヤー登録・編集
+                </h3>
+                <button onclick="closeModal('playerModal')" class="text-slate-400 hover:text-slate-700 p-2">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="playerForm" onsubmit="savePlayer(event)" class="space-y-4">
+                <input type="hidden" id="playerId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">ゲーマータグ *</label>
+                    <input type="text" id="playerName" required placeholder="例: CreeperHunter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:border-mc-gold focus:bg-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">ロール / 権限</label>
+                    <select id="playerRole" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:border-mc-gold focus:bg-white focus:outline-none">
+                        <option value="メンバー">メンバー</option>
+                        <option value="管理者 (OP)">管理者 (OP)</option>
+                        <option value="建築リーダー">建築リーダー</option>
+                        <option value="ショップオーナー">ショップオーナー</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('playerModal')" class="px-4 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">キャンセル</button>
+                    <button type="submit" class="px-5 py-2.5 sm:py-2 bg-mc-gold hover:bg-amber-700 text-white font-bold rounded-xl text-sm shadow">保存する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== モーダル: ワールド名の編集 ==================== -->
+    <div id="worldNameModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-4 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-earth-americas text-mc-emerald"></i> ワールド名の変更
+                </h3>
+                <button onclick="closeModal('worldNameModal')" class="text-slate-400 hover:text-slate-700 p-2">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveWorldName(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">ワールド名</label>
+                    <input type="text" id="worldNameInput" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:border-mc-emerald focus:bg-white focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('worldNameModal')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium">キャンセル</button>
+                    <button type="submit" class="px-4 py-2 bg-mc-emerald hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow">変更する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-5 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-lg shrink-0"></i>
+        <span id="toastMessage" class="text-sm font-medium">保存しました</span>
+    </div>
+
+    <!-- JavaScript ロジック -->
+    <script>
+        // 管理者PIN設定
+        const ADMIN_PIN = 'OO84oo84';
+        let isAdmin = sessionStorage.getItem('mcAdminLoggedIn') === 'true';
+
+        // 初期サンプルデータ
+        const defaultData = {
+            worldName: 'みんなのサバイバルワールド',
+            jobs: [
+                {
+                    id: 'j1',
+                    title: '修繕司書の厳選＆取引所運営',
+                    category: 'commerce',
+                    assignee: 'AlexBuilder',
+                    status: 'active',
+                    reward: '売上利益の100% + ダイヤブロック2個',
+                    desc: '村人増殖機から司書を育成し、エンチャント本ショップを管理する仕事です。'
+                },
+                {
+                    id: 'j2',
+                    title: 'ネザー氷塊ハイウェイの延伸',
+                    category: 'building',
+                    assignee: '',
+                    status: 'recruiting',
+                    reward: 'ダイヤ 15個 / 500ブロックごと',
+                    desc: 'ジ・エンド要塞方面への高速移動路の建築。青氷と丸石は支給ボックスにあります。'
+                },
+                {
+                    id: 'j3',
+                    title: '海底神殿の水抜き作業',
+                    category: 'mining',
+                    assignee: 'RedstoneMaster',
+                    status: 'active',
+                    reward: 'シーランタン取り放題 + ダイヤ 20個',
+                    desc: 'ガーディアントラップ建設に向けた事前準備。スポンジ貸出あり。'
+                },
+                {
+                    id: 'j4',
+                    title: 'ロケット花火用の火薬・紙の納品',
+                    category: 'farming',
+                    assignee: '',
+                    status: 'recruiting',
+                    reward: '1ラージチェストにつき ダイヤ 5個',
+                    desc: 'エリトラ飛行用の花火クラフト資材を常に買い取っています。'
+                }
+            ],
+            players: [
+                { id: 'p1', name: 'SteveJP', role: '管理者 (OP)' },
+                { id: 'p2', name: 'AlexBuilder', role: '建築リーダー' },
+                { id: 'p3', name: 'RedstoneMaster', role: 'メンバー' },
+                { id: 'p4', name: 'Creeper99', role: 'ショップオーナー' }
+            ],
+            messages: [
+                {
+                    id: 'm1',
+                    sender: 'Creeper99',
+                    category: '仕事への立候補',
+                    content: '「ロケット花火用の火薬・紙の納品」の担当になりたいです！クリーパートラップから火薬を供給できます。',
+                    status: 'unread',
+                    createdAt: '2026/12/03 16:30'
+                }
+            ]
+        };
+
+        // アプリケーション状態 (localStorageから読み込み)
+        let appData = JSON.parse(localStorage.getItem('mcWorkManagerData')) || JSON.parse(JSON.stringify(defaultData));
+        if (!appData.worldName) appData.worldName = defaultData.worldName;
+        if (!appData.messages) appData.messages = [];
+
+        // 管理者認証処理
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const inputPin = document.getElementById('adminPinInput').value;
+            const errorMsg = document.getElementById('pinErrorMsg');
+
+            if (inputPin === ADMIN_PIN) {
+                isAdmin = true;
+                sessionStorage.setItem('mcAdminLoggedIn', 'true');
+                errorMsg.classList.add('hidden');
+                document.getElementById('adminPinInput').value = '';
+                closeModal('adminLoginModal');
+                updateAllUI();
+                showToast('管理者としてログインしました');
+            } else {
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            sessionStorage.removeItem('mcAdminLoggedIn');
+            // 管理者専用タブを開いていた場合は仕事タブに戻す
+            if (!document.getElementById('section-messages').classList.contains('hidden')) {
+                switchTab('jobs');
+            }
+            updateAllUI();
+            showToast('ログアウトしました（閲覧専用モード）');
+        }
+
+        // 権限ガード関数
+        function checkAdminGuard() {
+            if (!isAdmin) {
+                showToast('この操作には管理者ログインが必要です');
+                return false;
+            }
+            return true;
+        }
+
+        // ワールド名編集
+        function editWorldName() {
+            if (!isAdmin) return;
+            document.getElementById('worldNameInput').value = appData.worldName;
+            openModal('worldNameModal');
+        }
+
+        function saveWorldName(e) {
+            e.preventDefault();
+            if (!checkAdminGuard()) return;
+            const newName = document.getElementById('worldNameInput').value.trim();
+            if (newName) {
+                appData.worldName = newName;
+                saveToStorage();
+                showToast('ワールド名を変更しました');
+            }
+            closeModal('worldNameModal');
+        }
+
+        // データの保存とUI更新
+        function saveToStorage() {
+            localStorage.setItem('mcWorkManagerData', JSON.stringify(appData));
+            updateAllUI();
+        }
+
+        // トースト表示関数
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // タブ切り替え
+        function switchTab(tabName) {
+            if (tabName === 'messages' && !isAdmin) return;
+
+            ['jobs', 'players', 'messages'].forEach(t => {
+                const section = document.getElementById(`section-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (!section || !btn) return;
+
+                if (t === tabName) {
+                    section.classList.remove('hidden');
+                    btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+                } else {
+                    section.classList.add('hidden');
+                    btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'hover:text-slate-900');
+                }
+            });
+        }
+
+        // モーダル制御
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (modalId === 'adminLoginModal') {
+                document.getElementById('pinErrorMsg').classList.add('hidden');
+                document.getElementById('adminPinInput').value = '';
+            }
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (modalId === 'adminLoginModal') {
+                setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+            }
+        }
+
+        // ==================== DM（要望送信・管理）ロジック ====================
+        function sendDm(e) {
+            e.preventDefault();
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const newMsg = {
+                id: 'm_' + Date.now(),
+                sender: document.getElementById('dmSender').value.trim(),
+                category: document.getElementById('dmCategory').value,
+                content: document.getElementById('dmContent').value.trim(),
+                status: 'unread',
+                createdAt: dateStr
+            };
+
+            appData.messages.unshift(newMsg);
+            document.getElementById('dmForm').reset();
+            closeModal('dmModal');
+            saveToStorage();
+            showToast('管理者に要望・DMを送信しました！');
+        }
+
+        function toggleDmStatus(id) {
+            if (!checkAdminGuard()) return;
+            const msg = appData.messages.find(m => m.id === id);
+            if (msg) {
+                msg.status = msg.status === 'unread' ? 'done' : 'unread';
+                saveToStorage();
+                showToast(msg.status === 'done' ? '対応済みにしました' : '未対応に戻しました');
+            }
+        }
+
+        function deleteDm(id) {
+            if (!checkAdminGuard()) return;
+            appData.messages = appData.messages.filter(m => m.id !== id);
+            saveToStorage();
+            showToast('DMを削除しました');
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('messageListContainer');
+            if (!container) return;
+            const filter = document.getElementById('dmFilterStatus').value;
+            container.innerHTML = '';
+
+            const filtered = appData.messages.filter(m => filter === 'all' || m.status === filter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center text-slate-500 text-sm">該当する要望・DMはありません。</div>`;
+                return;
+            }
+
+            filtered.forEach(msg => {
+                const isUnread = msg.status === 'unread';
+                const card = document.createElement('div');
+                card.className = `bg-white border ${isUnread ? 'border-emerald-300 ring-2 ring-emerald-500/10' : 'border-slate-200 opacity-80'} rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-mc-card`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${isUnread ? 'bg-emerald-50 text-mc-emerald border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">
+                                    ${isUnread ? '未対応' : '対応済み'}
+                                </span>
+                                <span class="text-xs bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md text-slate-600 font-medium">${escapeHTML(msg.category)}</span>
+                            </div>
+                            <span class="text-[11px] text-slate-400">${escapeHTML(msg.createdAt)}</span>
+                        </div>
+                        <div class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-user text-mc-gold text-xs"></i>
+                            <span>${escapeHTML(msg.sender)}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 whitespace-pre-wrap leading-relaxed">${escapeHTML(msg.content)}</p>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button onclick="toggleDmStatus('${msg.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${isUnread ? 'bg-mc-emerald text-white hover:bg-emerald-700 shadow-sm' : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'}">
+                            <i class="fa-solid ${isUnread ? 'fa-check' : 'fa-rotate-left'}"></i>
+                            <span>${isUnread ? '対応済みにする' : '未対応に戻す'}</span>
+                        </button>
+                        <button onclick="deleteDm('${msg.id}')" class="p-2 text-slate-400 hover:text-mc-redstone bg-slate-50 hover:bg-red-50 border border-slate-200 rounded-xl transition" title="削除">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ==================== 仕事管理ロジック ====================
+        function renderJobs() {
+            const container = document.getElementById('jobListContainer');
+            const filterStatus = document.getElementById('jobFilterStatus').value;
+            container.innerHTML = '';
+
+            const filtered = appData.jobs.filter(j => filterStatus === 'all' || j.status === filterStatus);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center text-slate-500 text-sm">該当する仕事がありません。</div>`;
+                return;
+            }
+
+            const statusBadge = {
+                recruiting: { text: '募集中', color: 'bg-emerald-50 text-mc-emerald border-emerald-200', accent: 'border-t-4 border-t-mc-emerald' },
+                active: { text: '稼働中', color: 'bg-sky-50 text-mc-diamond border-sky-200', accent: 'border-t-4 border-t-mc-diamond' },
+                completed: { text: '完了', color: 'bg-slate-100 text-slate-500 border-slate-200', accent: 'border-t-4 border-t-slate-300' }
+            };
+
+            const catIcons = {
+                mining: { icon: 'fa-gem', style: 'text-mc-diamond bg-sky-50 border-sky-100' },
+                building: { icon: 'fa-hammer', style: 'text-mc-gold bg-amber-50 border-amber-100' },
+                redstone: { icon: 'fa-bolt', style: 'text-mc-redstone bg-red-50 border-red-100' },
+                commerce: { icon: 'fa-store', style: 'text-mc-emerald bg-emerald-50 border-emerald-100' },
+                farming: { icon: 'fa-seedling', style: 'text-mc-grass bg-green-50 border-green-100' }
+            };
+
+            filtered.forEach(job => {
+                const st = statusBadge[job.status] || statusBadge.recruiting;
+                const catData = catIcons[job.category] || { icon: 'fa-briefcase', style: 'text-slate-600 bg-slate-100 border-slate-200' };
+
+                // 管理者のみ編集・削除ボタンを表示
+                const adminActionButtons = isAdmin ? `
+                    <div class="flex items-center gap-1">
+                        <button onclick="openJobModal('${job.id}')" class="p-1.5 text-slate-400 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition" title="編集">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="deleteJob('${job.id}')" class="p-1.5 text-slate-400 hover:text-mc-redstone rounded-lg hover:bg-red-50 transition" title="削除">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                ` : '';
+
+                // 担当者欄の表示（未定時のボタンを管理者と一般ユーザーで切り替え）
+                let assigneeHtml = '';
+                if (job.assignee) {
+                    assigneeHtml = `<span class="font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200"><i class="fa-solid fa-user-check text-mc-emerald mr-1.5"></i>${escapeHTML(job.assignee)}</span>`;
+                } else if (isAdmin) {
+                    assigneeHtml = `<button onclick="openJobModal('${job.id}')" class="text-mc-emerald hover:underline font-bold">+ 担当者を設定</button>`;
+                } else {
+                    assigneeHtml = `<button onclick="requestJobApply('${escapeHTML(job.title)}')" class="text-mc-emerald hover:underline font-bold"><i class="fa-solid fa-hand mr-1"></i>立候補DMを送る</button>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = `bg-white border border-slate-200 ${st.accent} hover:shadow-lg rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-mc-card transition-all duration-200`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${st.color}">${st.text}</span>
+                            ${adminActionButtons}
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2.5 mb-2.5">
+                            <span class="w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${catData.style}">
+                                <i class="fa-solid ${catData.icon} text-sm"></i>
+                            </span>
+                            <span class="leading-snug">${escapeHTML(job.title)}</span>
+                        </h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-2">${escapeHTML(job.desc || '詳細なし')}</p>
+                    </div>
+
+                    <div class="space-y-2.5 pt-3 border-t border-slate-100 text-xs">
+                        <div class="flex items-center justify-between gap-2 bg-amber-50/70 px-3 py-2 rounded-xl border border-amber-100">
+                            <span class="text-amber-900/70 font-medium shrink-0">報酬:</span>
+                            <span class="font-bold text-amber-800 text-right">${escapeHTML(job.reward)}</span>
+                        </div>
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-slate-500 font-medium">担当者:</span>
+                            ${assigneeHtml}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 一般ユーザーが仕事の「立候補DMを送る」を押したときに自動でDM欄にセットする補助
+        function requestJobApply(jobTitle) {
+            document.getElementById('dmCategory').value = '仕事への立候補';
+            document.getElementById('dmContent').value = `「${jobTitle}」の担当に立候補したいです！`;
+            openModal('dmModal');
+        }
+
+        function openJobModal(id = null) {
+            if (!checkAdminGuard()) return;
+            const form = document.getElementById('jobForm');
+            form.reset();
+            if (id) {
+                const job = appData.jobs.find(j => j.id === id);
+                if (!job) return;
+                document.getElementById('jobModalTitle').innerHTML = '<i class="fa-solid fa-briefcase text-mc-diamond"></i> 仕事・役割の編集';
+                document.getElementById('jobId').value = job.id;
+                document.getElementById('jobTitle').value = job.title;
+                document.getElementById('jobCategory').value = job.category;
+                document.getElementById('jobAssignee').value = job.assignee;
+                document.getElementById('jobStatus').value = job.status;
+                document.getElementById('jobReward').value = job.reward;
+                document.getElementById('jobDesc').value = job.desc;
+            } else {
+                document.getElementById('jobModalTitle').innerHTML = '<i class="fa-solid fa-plus text-mc-diamond"></i> 新しい仕事の追加';
+                document.getElementById('jobId').value = '';
+            }
+            openModal('jobModal');
+        }
+
+        function saveJob(e) {
+            e.preventDefault();
+            if (!checkAdminGuard()) return;
+            const id = document.getElementById('jobId').value;
+            const assignee = document.getElementById('jobAssignee').value.trim();
+            let status = document.getElementById('jobStatus').value;
+
+            // 担当者が入力されていてステータスが募集中なら自動で稼働中に変更する補助
+            if (assignee && status === 'recruiting' && !id) {
+                status = 'active';
+            }
+
+            const jobObj = {
+                id: id || 'j_' + Date.now(),
+                title: document.getElementById('jobTitle').value.trim(),
+                category: document.getElementById('jobCategory').value,
+                assignee: assignee,
+                status: status,
+                reward: document.getElementById('jobReward').value.trim(),
+                desc: document.getElementById('jobDesc').value.trim()
+            };
+
+            if (id) {
+                const idx = appData.jobs.findIndex(j => j.id === id);
+                if (idx !== -1) appData.jobs[idx] = jobObj;
+                showToast('仕事情報を更新しました');
+            } else {
+                appData.jobs.push(jobObj);
+                showToast('新しい仕事を追加しました');
+            }
+            closeModal('jobModal');
+            saveToStorage();
+        }
+
+        function deleteJob(id) {
+            if (!checkAdminGuard()) return;
+            appData.jobs = appData.jobs.filter(j => j.id !== id);
+            saveToStorage();
+            showToast('仕事データを削除しました');
+        }
+
+        // ==================== プレイヤー管理ロジック ====================
+        function renderPlayers() {
+            const tbody = document.getElementById('playerTableBody');
+            const mobileList = document.getElementById('playerMobileList');
+            tbody.innerHTML = '';
+            mobileList.innerHTML = '';
+
+            appData.players.forEach(player => {
+                const assignedJobs = appData.jobs.filter(j => j.assignee.toLowerCase() === player.name.toLowerCase() && j.status !== 'completed');
+                const jobsHtml = assignedJobs.length > 0 
+                    ? assignedJobs.map(j => `<span class="inline-block text-xs font-semibold bg-sky-50 text-mc-diamond border border-sky-200 px-2.5 py-0.5 rounded-lg mr-1 mb-1">${escapeHTML(j.title)}</span>`).join('')
+                    : '<span class="text-xs text-slate-400">担当なし</span>';
+
+                // PC用テーブル行の生成（管理者時のみ操作列を追加）
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-5 font-bold text-slate-900 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-mc-grass to-mc-emerald text-white flex items-center justify-center text-xs font-mono font-bold shadow-sm">
+                            ${escapeHTML(player.name.substring(0, 2).toUpperCase())}
+                        </div>
+                        ${escapeHTML(player.name)}
+                    </td>
+                    <td class="py-3.5 px-5">
+                        <span class="text-xs font-semibold bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg text-slate-700">${escapeHTML(player.role)}</span>
+                    </td>
+                    <td class="py-3.5 px-5">
+                        ${jobsHtml}
+                    </td>
+                    ${isAdmin ? `
+                    <td class="py-3.5 px-5 text-right">
+                        <button onclick="openPlayerModal('${player.id}')" class="p-2 text-slate-400 hover:text-slate-800 rounded-lg transition" title="編集">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="deletePlayer('${player.id}')" class="p-2 text-slate-400 hover:text-mc-redstone rounded-lg transition" title="削除">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                    ` : ''}
+                `;
+                tbody.appendChild(tr);
+
+                // スマホ用カードの生成（管理者時のみ編集・削除ボタンを表示）
+                const mobileAdminBtns = isAdmin ? `
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="openPlayerModal('${player.id}')" class="p-2 text-slate-500 hover:text-slate-800 bg-slate-50 rounded-xl border border-slate-200" title="編集">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        <button onclick="deletePlayer('${player.id}')" class="p-2 text-slate-500 hover:text-mc-redstone bg-slate-50 rounded-xl border border-slate-200" title="削除">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                ` : '';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-mc-card';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-tr from-mc-grass to-mc-emerald text-white flex items-center justify-center text-xs font-mono font-bold shadow-sm">
+                                ${escapeHTML(player.name.substring(0, 2).toUpperCase())}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-900 text-sm truncate">${escapeHTML(player.name)}</div>
+                                <span class="inline-block text-[11px] font-medium bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md text-slate-600 mt-0.5">${escapeHTML(player.role)}</span>
+                            </div>
+                        </div>
+                        ${mobileAdminBtns}
+                    </div>
+                    <div class="pt-2.5 border-t border-slate-100">
+                        <div class="text-[11px] text-slate-400 font-medium mb-1.5">担当している仕事:</div>
+                        <div>${jobsHtml}</div>
+                    </div>
+                `;
+                mobileList.appendChild(card);
+            });
+        }
+
+        function openPlayerModal(id = null) {
+            if (!checkAdminGuard()) return;
+            const form = document.getElementById('playerForm');
+            form.reset();
+            if (id) {
+                const p = appData.players.find(pl => pl.id === id);
+                if (!p) return;
+                document.getElementById('playerId').value = p.id;
+                document.getElementById('playerName').value = p.name;
+                document.getElementById('playerRole').value = p.role;
+            } else {
+                document.getElementById('playerId').value = '';
+            }
+            openModal('playerModal');
+        }
+
+        function savePlayer(e) {
+            e.preventDefault();
+            if (!checkAdminGuard()) return;
+            const id = document.getElementById('playerId').value;
+            const pObj = {
+                id: id || 'p_' + Date.now(),
+                name: document.getElementById('playerName').value.trim(),
+                role: document.getElementById('playerRole').value
+            };
+
+            if (id) {
+                const idx = appData.players.findIndex(p => p.id === id);
+                if (idx !== -1) appData.players[idx] = pObj;
+                showToast('プレイヤー情報を更新しました');
+            } else {
+                appData.players.push(pObj);
+                showToast('プレイヤーを追加しました');
+            }
+            closeModal('playerModal');
+            saveToStorage();
+        }
+
+        function deletePlayer(id) {
+            if (!checkAdminGuard()) return;
+            appData.players = appData.players.filter(p => p.id !== id);
+            saveToStorage();
+            showToast('プレイヤーを削除しました');
+        }
+
+        // ==================== ユーティリティ & 全体更新 ====================
+        function updateAuthUI() {
+            const adminLoginBtn = document.getElementById('adminLoginBtn');
+            const adminControls = document.getElementById('adminControls');
+            const readOnlyBanner = document.getElementById('readOnlyBanner');
+            const addJobBtn = document.getElementById('addJobBtn');
+            const addPlayerBtn = document.getElementById('addPlayerBtn');
+            const tabMessages = document.getElementById('tab-messages');
+            const navTabsContainer = document.getElementById('navTabsContainer');
+            const playerTableActionHeader = document.getElementById('playerTableActionHeader');
+            const editWorldNameBtn = document.getElementById('editWorldNameBtn');
+            const editWorldNameIcon = document.getElementById('editWorldNameIcon');
+
+            if (isAdmin) {
+                adminLoginBtn.classList.add('hidden');
+                adminControls.classList.remove('hidden');
+                readOnlyBanner.classList.add('hidden');
+                addJobBtn.classList.remove('hidden');
+                addPlayerBtn.classList.remove('hidden');
+                tabMessages.classList.remove('hidden');
+                navTabsContainer.classList.remove('grid-cols-2');
+                navTabsContainer.classList.add('grid-cols-3');
+                playerTableActionHeader.classList.remove('hidden');
+                editWorldNameBtn.classList.add('hover:text-mc-emerald', 'cursor-pointer');
+                editWorldNameBtn.classList.remove('cursor-default');
+                editWorldNameIcon.classList.remove('hidden');
+            } else {
+                adminLoginBtn.classList.remove('hidden');
+                adminControls.classList.add('hidden');
+                readOnlyBanner.classList.remove('hidden');
+                addJobBtn.classList.add('hidden');
+                addPlayerBtn.classList.add('hidden');
+                tabMessages.classList.add('hidden');
+                navTabsContainer.classList.remove('grid-cols-3');
+                navTabsContainer.classList.add('grid-cols-2');
+                playerTableActionHeader.classList.add('hidden');
+                editWorldNameBtn.classList.remove('hover:text-mc-emerald', 'cursor-pointer');
+                editWorldNameBtn.classList.add('cursor-default');
+                editWorldNameIcon.classList.add('hidden');
+            }
+
+            // 未対応DM件数バッジの更新
+            const unreadCount = appData.messages.filter(m => m.status === 'unread').length;
+            const badge = document.getElementById('unreadDmBadge');
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function updateStats() {
+            const worldNameEl = document.getElementById('worldNameDisplay');
+            if (worldNameEl) {
+                worldNameEl.textContent = appData.worldName;
+            }
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[m];
+            });
+        }
+
+        function exportData() {
+            if (!checkAdminGuard()) return;
+            const jsonStr = JSON.stringify(appData, null, 2);
+            const textarea = document.createElement('textarea');
+            textarea.value = jsonStr;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('ワールドの仕事データをJSON形式でコピーしました');
+        }
+
+        function resetDemoData() {
+            if (!checkAdminGuard()) return;
+            appData = JSON.parse(JSON.stringify(defaultData));
+            saveToStorage();
+            showToast('サンプルデータにリセットしました');
+        }
+
+        function updateAllUI() {
+            updateAuthUI();
+            updateStats();
+            renderJobs();
+            renderPlayers();
+            renderMessages();
+        }
+
+        // 初期化実行
+        window.onload = function() {
+            updateAllUI();
+        };
+    </script>
+</body>
+</html>
