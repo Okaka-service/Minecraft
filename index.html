@@ -7,7 +7,7 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome (アイコン用) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://www.shoshinsha-design.com/wp-content/uploads/2022/02/%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%8F%E3%82%9A%E3%83%BC%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3-760x460.png">
     <!-- Google Fonts: Inter & Noto Sans JP -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
     <script>
@@ -78,13 +78,13 @@
                 </div>
                 <div class="min-w-0">
                     <h1 class="text-base sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-1.5 sm:gap-2 truncate">
-                        <span class="truncate">MC Work Manager</span>
+                        <span class="truncate">仕事確認サービス</span>
                         <span class="shrink-0 text-[10px] sm:text-xs bg-emerald-100 text-mc-emerald border border-emerald-200 px-2 py-0.5 rounded-full font-bold">統合版</span>
                     </h1>
                     <div class="flex items-center gap-1 text-xs text-slate-500">
                         <span class="shrink-0">ワールド:</span>
                         <button id="editWorldNameBtn" onclick="editWorldName()" class="text-slate-700 font-bold transition flex items-center gap-1 group truncate cursor-default" title="ワールド名">
-                            <span id="worldNameDisplay" class="truncate">みんなのサバイバルワールド</span>
+                            <span id="worldNameDisplay" class="truncate">T,F,S,K のワールド</span>
                             <i id="editWorldNameIcon" class="fa-solid fa-pen text-[10px] text-slate-400 group-hover:text-mc-emerald shrink-0 hidden"></i>
                         </button>
                     </div>
@@ -113,10 +113,6 @@
                     <button onclick="exportData()" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="JSONデータをコピー">
                         <i class="fa-solid fa-file-export text-mc-diamond"></i>
                         <span class="hidden md:inline">出力</span>
-                    </button>
-                    <button onclick="resetDemoData()" class="p-2.5 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="初期データに戻す">
-                        <i class="fa-solid fa-rotate-left text-slate-500"></i>
-                        <span class="hidden md:inline">リセット</span>
                     </button>
                     <button onclick="logoutAdmin()" class="p-2.5 sm:px-3 sm:py-2 bg-red-50 hover:bg-red-100 text-mc-redstone border border-red-200 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="ログアウト">
                         <i class="fa-solid fa-right-from-bracket"></i>
