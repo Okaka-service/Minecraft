@@ -252,8 +252,11 @@
     </main>
 
     <!-- フッター -->
-    <footer class="bg-white/80 backdrop-blur-sm border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
-        MC Work & Land Manager — 統合版（Bedrock Edition）ワールド管理ツール
+    <footer class="bg-white/80 backdrop-blur-sm border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto flex flex-col sm:flex-row items-center justify-center gap-2">
+        <span>MC Work & Land Manager — 統合版（Bedrock Edition）ワールド管理ツール</span>
+        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold">
+            <i class="fa-solid fa-cloud text-slate-400"></i> サーバー接続中...
+        </span>
     </footer>
 
     <!-- ==================== モーダル 1: 管理者PINログイン ==================== -->
@@ -510,9 +513,20 @@
         <span id="toastMessage">保存しました</span>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         const ADMIN_PIN = 'OO84oo84';
-        const STORAGE_KEY = 'mc_work_land_manager_v1';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let worldDocRef = null;
+        let isCloudReady = false;
 
         const initialData = {
             worldName: 'みんなのサバイバルワールド',
@@ -631,36 +645,102 @@
             };
         }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    return normalizeState(JSON.parse(raw));
-                }
-            } catch (e) {
-                console.error('Failed to load state:', e);
+        function updateSyncBadge(status, text) {
+            const badge = document.getElementById('syncStatusBadge');
+            if (!badge) return;
+            if (status === 'connected') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-mc-emerald border border-emerald-200 font-semibold';
+                badge.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> ${escapeHtml(text)}`;
+            } else if (status === 'saving') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 text-mc-diamond border border-sky-200 font-semibold';
+                badge.innerHTML = `<i class="fa-solid fa-rotate fa-spin"></i> ${escapeHtml(text)}`;
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold';
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(text)}`;
             }
-            return JSON.parse(JSON.stringify(initialData));
         }
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.error('Failed to save state:', e);
-            }
+        async function saveState() {
             renderAll();
+            if (!db || !currentUser || !worldDocRef) {
+                updateSyncBadge('offline', '未接続（一時表示中）');
+                return;
+            }
+            try {
+                updateSyncBadge('saving', 'サーバーへ保存中...');
+                await setDoc(worldDocRef, {
+                    worldName: state.worldName,
+                    jobs: state.jobs,
+                    properties: state.properties,
+                    members: state.members,
+                    dms: state.dms,
+                    updatedAt: Date.now()
+                });
+                updateSyncBadge('connected', 'サーバー同期済み');
+            } catch (e) {
+                console.error('Failed to save state to cloud:', e);
+                updateSyncBadge('offline', '保存エラー');
+                showToast('サーバーへの保存に失敗しました', true);
+            }
         }
 
-        let state = loadState();
+        let state = JSON.parse(JSON.stringify(initialData));
         let isAdmin = false;
-        try {
-            isAdmin = localStorage.getItem('mc_is_admin') === 'true';
-        } catch (e) {}
 
         let currentJobFilter = 'all';
         let currentPropFilter = 'all';
         let currentTab = 'jobs';
+
+        async function initCloudSync() {
+            if (!firebaseConfig) {
+                updateSyncBadge('offline', 'オフラインモード');
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                worldDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'world_state', 'main');
+
+                const snap = await getDoc(worldDocRef);
+                if (!snap.exists()) {
+                    await setDoc(worldDocRef, {
+                        ...initialData,
+                        updatedAt: Date.now()
+                    });
+                }
+
+                onSnapshot(
+                    worldDocRef,
+                    (docSnap) => {
+                        if (docSnap.exists()) {
+                            state = normalizeState(docSnap.data());
+                            renderAll();
+                        }
+                        isCloudReady = true;
+                        updateSyncBadge('connected', 'サーバー同期済み');
+                    },
+                    (error) => {
+                        console.error('Firestore snapshot error:', error);
+                        updateSyncBadge('offline', '同期エラー');
+                    }
+                );
+            } catch (err) {
+                console.error('Cloud init failed:', err);
+                updateSyncBadge('offline', '接続エラー（一時表示中）');
+            }
+        }
 
         function openModal(modalId) {
             const el = document.getElementById(modalId);
@@ -668,12 +748,13 @@
             el.classList.remove('hidden');
             el.classList.add('flex');
             if (modalId === 'adminLoginModal') {
-                document.getElementById('adminPinError').classList.add('hidden');
-                const input = document.getElementById('adminPinInput');
-                input.value = '';
-                setTimeout(() => input.focus(), 50);
-            } else if (modalId === 'importModal') {
-                document.getElementById('importJsonInput').value = '';
+                const pinInput = document.getElementById('adminPinInput');
+                const pinError = document.getElementById('adminPinError');
+                if (pinInput) {
+                    pinInput.value = '';
+                    setTimeout(() => pinInput.focus(), 50);
+                }
+                if (pinError) pinError.classList.add('hidden');
             }
         }
 
@@ -689,9 +770,6 @@
             const pin = document.getElementById('adminPinInput').value;
             if (pin === ADMIN_PIN) {
                 isAdmin = true;
-                try {
-                    localStorage.setItem('mc_is_admin', 'true');
-                } catch (err) {}
                 closeModal('adminLoginModal');
                 applyAdminPermissions();
                 renderAll();
@@ -703,9 +781,6 @@
 
         function logoutAdmin() {
             isAdmin = false;
-            try {
-                localStorage.removeItem('mc_is_admin');
-            } catch (err) {}
             if (currentTab === 'dms') {
                 switchTab('jobs');
             }
@@ -1513,9 +1588,39 @@
             return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
         }
 
+        Object.assign(window, {
+            openModal,
+            closeModal,
+            handleAdminLogin,
+            logoutAdmin,
+            switchTab,
+            editWorldName,
+            filterJobs,
+            openJobModal,
+            saveJob,
+            deleteJob,
+            filterProperties,
+            openPropertyModal,
+            saveProperty,
+            deleteProperty,
+            openMemberModalByIndex,
+            deleteMemberByIndex,
+            openMemberModal,
+            saveMember,
+            deleteMember,
+            openDmWithPreset,
+            handleSendDm,
+            toggleDmResolved,
+            deleteDm,
+            clearResolvedDms,
+            exportData,
+            handleImportData
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             applyAdminPermissions();
             renderAll();
+            initCloudSync();
 
             /* ▼ ここに独自JSを追加 ▼ */
 
